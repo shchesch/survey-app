@@ -3,30 +3,26 @@ from tkinter import messagebox
 
 root = Tk()
 root.title('Турнир знатоков - Опросник')
-
 screen_width = root.winfo_screenwidth()
 screen_height = root.winfo_screenheight()
 window_width = screen_width // 2
 window_height = screen_height // 2
-
 root.geometry(f'{window_width}x{window_height}')
 root.resizable(False, False)
 
-# --- Фиолетовая контрастная палитра + цвета для разбора ответов ---
+# читай переменные и поймёшь
 BG_MAIN = '#ede9f7'
 QUESTION_COLOR = '#1f192e'
-
 CARD_BG = '#2d2640'
 CARD_HOVER = '#3c3354'
 CARD_SELECTED = '#4c2c85'
 BORDER_DEFAULT = '#483d66'
 BORDER_ACTIVE = '#9d4edd'
-
-# Цвета для режима "Показать ответы"
-CORRECT_BG = '#1b4332'       # Темно-изумрудный фон правильного ответа
-CORRECT_BORDER = '#40c057'   # Ярко-зеленая рамка
-WRONG_BG = '#4a1c24'         # Темно-бордовый фон ошибочного ответа
-WRONG_BORDER = '#fa5252'     # Ярко-красная рамка
+# цвета для ответов
+CORRECT_BG = '#1b4332'    
+CORRECT_BORDER = '#40c057' 
+WRONG_BG = '#4a1c24'       
+WRONG_BORDER = '#fa5252' 
 
 TEXT_CARD = '#ffffff'
 SUBTEXT_COLOR = '#b8a9d9'
@@ -35,16 +31,13 @@ BTN_ACCENT = '#7b2cbf'
 WINDOW_BORDER_OUTER = '#9d4edd'
 WINDOW_BORDER_INNER = '#d8ccf2'
 
-# Двойная рамка по периметру окна
+# рамка окна
 outer_frame = Frame(root, bg=WINDOW_BORDER_OUTER, padx=2, pady=2)
 outer_frame.pack(fill='both', expand=True, padx=10, pady=10)
-
 inner_frame_win = Frame(outer_frame, bg=WINDOW_BORDER_INNER, padx=2, pady=2)
 inner_frame_win.pack(fill='both', expand=True)
-
 main_container = Frame(inner_frame_win, bg=BG_MAIN)
 main_container.pack(fill='both', expand=True)
-
 root.config(bg=BG_MAIN)
 
 try:
@@ -54,30 +47,45 @@ except:
 
 questions = [
     {
-        "question": "Какой язык программирования используется для создания этого окна?",
-        "options": ["Java", "C++", "Python", "JavaScript"],
-        "answer": 2
+        "question": "Какие народы проживают в Ямало-Ненецком автономном округе, Ненецком автономном округе, районах Архангельской области, Красноярском крае, Ханты-Мансийском автономном округе, Республике Коми?",
+        "options": ["Ненцы", "Абазины", "Ханты", "Чуванцы"],
+        "answer": 0
     },
     {
-        "question": "Какая библиотека отвечает за графический интерфейс в этом коде?",
-        "options": ["PyQt", "Tkinter", "Kivy", "Pygame"],
+        "question": "От какого слова исходит название народа Бесермя́не?",
+        "options": ["Бастурма", "Басурманин, мусульманин", "Дурманить", "Бисер"],
         "answer": 1
     },
     {
-        "question": "Сколько байт в одном килобайте (по двоичному стандарту)?",
-        "options": ["1000", "512", "2048", "1024"],
+        "question": "Какое самое популярное блюдо у Нанайцев?",
+        "options": ["Борщ", "Люля-кебаб", "Пастуший пирог", "Тала"],
         "answer": 3
-    }
+    },
+    {
+        "question": "Сколько всего народов живёт в Российской Федерации?",
+        "options": ["Около 100", "Свыше 300", "Около 200", "Около 300"],
+        "answer": 2
+    },
+    {
+        "question": "Самый малочисленный народ Российской Федерации?",
+        "options": ["Эскимосы", "Курмандж", "Сету", "Греки-урумы"],
+        "answer": 3
+    },
+    {
+        "question": "Какой народ называет себя в переводе на русский «настоящие люди»?",
+        "options": ["Чукчи", "Тазы", "Нанайцы", "Аварцы"],
+        "answer": 0
+    },
 ]
 
 current_q = 0
 score = 0
 selected_option = -1
-user_answers = []     # Список для запоминания ответов пользователя
-review_mode = False   # Флаг: находимся ли мы сейчас в режиме просмотра ответов
-review_index = 0      # Индекс просматриваемого вопроса в разборе
+user_answers = [] 
+review_mode = False
+review_index = 0 
 
-# 1. Верхняя строчка: счетчик вопросов
+# счетчик вопросов
 progress_label = Label(
     main_container,
     text="",
@@ -88,7 +96,7 @@ progress_label = Label(
 )
 progress_label.pack(fill='x', padx=25, pady=(20, 8))
 
-# 2. Сам вопрос с маркером-точкой "•"
+# сам вопрос
 question_label = Label(
     main_container,
     text="",
@@ -100,10 +108,9 @@ question_label = Label(
     anchor='w'
 )
 question_label.pack(fill='x', padx=(50, 35), pady=(0, 15))
-
 panel = Frame(main_container, bg=BG_MAIN)
 panel.pack(fill='both', expand=True, padx=25)
-
+# сложно кароче. делаем плавность перехода цветов
 def interpolate_color(hex1, hex2, progress):
     r1, g1, b1 = int(hex1[1:3], 16), int(hex1[3:5], 16), int(hex1[5:7], 16)
     r2, g2, b2 = int(hex2[1:3], 16), int(hex2[3:5], 16), int(hex2[5:7], 16)
@@ -122,13 +129,11 @@ def animate_bg(widgets, start_hex, end_hex, step=0, steps=6):
         except TclError:
             pass
     root.after(15, animate_bg, widgets, start_hex, end_hex, step + 1, steps)
-
-# --- Создание карточек вариантов ответа ---
+# карты таро или же варианты
 cards = []
-
 def select_card(index):
     global selected_option
-    if review_mode:  # В режиме просмотра ответов запрещаем менять выбор
+    if review_mode:
         return
     selected_option = index
     update_cards_ui()
@@ -169,11 +174,11 @@ for i in range(4):
     cards.append(card_dict)
     
     interactive_widgets = [border_frame, inner_frame, dot_label, text_label]
-    
+    #при наведении на кнопку
     def on_enter(event, idx=i, w_list=[inner_frame, dot_label, text_label]):
         if not review_mode and selected_option != idx:
             animate_bg(w_list, CARD_BG, CARD_HOVER)
-            
+    #при ненаведении на кнопку :)      
     def on_leave(event, idx=i, w_list=[inner_frame, dot_label, text_label]):
         if not review_mode and selected_option != idx:
             animate_bg(w_list, CARD_HOVER, CARD_BG)
@@ -183,7 +188,7 @@ for i in range(4):
         w.bind("<Enter>", on_enter)
         w.bind("<Leave>", on_leave)
 
-# --- Кастомная кнопка на Canvas ---
+#немного кастома для кнопочек
 class GhostButton(Canvas):
     def __init__(self, parent, text, command, width=210, height=44, radius=10):
         super().__init__(
@@ -237,26 +242,21 @@ class GhostButton(Canvas):
 
     def set_text(self, new_text):
         self.itemconfig(self.text_id, text=new_text)
-
     def set_command(self, new_command):
         self.command = new_command
 
-# --- Панель кнопок внизу окна ---
 bottom_bar = Frame(main_container, bg=BG_MAIN)
 bottom_bar.pack(pady=18)
 
-# Основные кнопки (для теста и экрана результатов)
+# кнопочки
 next_btn = GhostButton(bottom_bar, text="Ответить", command=lambda: next_question(), width=210)
 next_btn.pack(side='left', padx=8)
-
 review_btn = GhostButton(bottom_bar, text="Показать ответы", command=lambda: start_review(), width=210)
-
-# Кнопки для листания в режиме разбора ответов
 prev_rev_btn = GhostButton(bottom_bar, text="← Назад", command=lambda: change_review(-1), width=140)
 back_res_btn = GhostButton(bottom_bar, text="К итогам", command=lambda: show_results(), width=150)
 next_rev_btn = GhostButton(bottom_bar, text="Вперёд →", command=lambda: change_review(1), width=140)
 
-# --- Логика опросника и режима разбора ---
+# счет правильных вопросов
 def load_question():
     global selected_option, review_mode
     review_mode = False
@@ -272,7 +272,7 @@ def load_question():
     )
     for i in range(4):
         cards[i]['text'].config(text=q_data["options"][i])
-
+#показ результатов
 def show_results():
     global review_mode
     review_mode = False
@@ -295,7 +295,7 @@ def show_results():
     next_btn.set_command(restart_quiz)
     next_btn.pack(side='left', padx=8)
     review_btn.pack(side='left', padx=8)
-
+#переключение интерфейса ответов
 def start_review():
     global review_mode, review_index
     review_mode = True
@@ -312,7 +312,7 @@ def start_review():
     back_res_btn.pack(side='left', padx=6)
     next_rev_btn.pack(side='left', padx=6)
     render_review_question()
-
+# раскрашивает правильные/неправльные ответы
 def render_review_question():
     q_data = questions[review_index]
     correct_idx = q_data["answer"]
@@ -347,7 +347,7 @@ def render_review_question():
             card['inner'].config(bg=CARD_BG)
             card['dot'].config(text="○", fg=SUBTEXT_COLOR, bg=CARD_BG)
             card['text'].config(bg=CARD_BG)
-
+#мини логика чтобы листать вопросы
 def change_review(delta):
     global review_index
     if not review_mode:
@@ -356,7 +356,7 @@ def change_review(delta):
     if 0 <= new_idx < len(questions):
         review_index = new_idx
         render_review_question()
-
+#кнопка- начать заново 
 def restart_quiz():
     global current_q, score, user_answers, review_mode
     current_q = 0
@@ -377,7 +377,7 @@ def restart_quiz():
     next_btn.set_command(next_question)
     next_btn.pack(side='left', padx=8)
     load_question()
-
+# поймал лоха
 def next_question():
     global current_q, score
     if selected_option == -1:
