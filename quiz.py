@@ -8,7 +8,7 @@ screen_height = root.winfo_screenheight()
 window_width = screen_width // 2
 window_height = screen_height // 2
 root.geometry(f'{window_width}x{window_height}')
-root.resizable(False, False)
+
 
 # читай переменные и поймёшь
 BG_MAIN = '#ede9f7'
@@ -49,32 +49,45 @@ questions = [
     {
         "question": "Какие народы проживают в Ямало-Ненецком автономном округе, Ненецком автономном округе, районах Архангельской области, Красноярском крае, Ханты-Мансийском автономном округе, Республике Коми?",
         "options": ["Ненцы", "Абазины", "Ханты", "Чуванцы"],
-        "answer": 0
+        "answer": 0,
+        "explanation": 'Европейские ненцы живут в Ненецком автономном округе Архангельской области'
+        ', а сибирские — в Ямало-Ненецком автономном округе и на Таймыре (Красноярский край).'
     },
     {
         "question": "От какого слова исходит название народа Бесермя́не?",
         "options": ["Бастурма", "Басурманин, мусульманин", "Дурманить", "Бисер"],
-        "answer": 1
+        "answer": 1,
+        "explanation": 'Самоназвание «бесерман», как и русское слово «басурманин»,'
+        ' восходит через тюркские языки к арабскому слову со значением «мусульманин».'
+        ' Так в XIV–XV веках на Руси называли часть населения бывшей Волжской Булгарии и Казанского ханства,'
+        ' откуда предки бесермян переселились на север.'
     },
     {
         "question": "Какое самое популярное блюдо у Нанайцев?",
         "options": ["Борщ", "Люля-кебаб", "Пастуший пирог", "Тала"],
-        "answer": 3
+        "answer": 3,
+        "explanation": ' Тала — это главное национальное блюдо нанайцев из сырой свежей рыбы (чаще всего сазана, щуки или ленка),'
+        ' нарезанной тонкими ломтиками или соломкой и заправленной солью, перцем, луком, уксусом и растительным маслом.'
     },
     {
         "question": "Сколько всего народов живёт в Российской Федерации?",
         "options": ["Около 100", "Свыше 300", "Около 200", "Около 300"],
-        "answer": 2
+        "answer": 2,
+        "explanation": 'Россия — одно из самых многонациональных государств мира;'
+        ' по данным Всероссийских переписей населения, на её территории проживает более 190 (около 200) народов и этнических групп.'
     },
     {
         "question": "Самый малочисленный народ Российской Федерации?",
         "options": ["Эскимосы", "Курмандж", "Сету", "Греки-урумы"],
-        "answer": 3
+        "answer": 3,
+        "explanation": 'По данным последней Всероссийской переписи населения (2020–2021 годов),'
+        ' греки-урумы (тюркоязычные греки) имеют самую маленькую зафиксированную численность в России — всего 1 человек.'
     },
     {
         "question": "Какой народ называет себя в переводе на русский «настоящие люди»?",
         "options": ["Чукчи", "Тазы", "Нанайцы", "Аварцы"],
-        "answer": 0
+        "answer": 0,
+        "explanation": 'Самоназвание чукчей — лыгъоравэтльат (луораветланы), что в переводе с чукотского языка буквально означает «настоящие люди».'
     },
 ]
 
@@ -140,6 +153,8 @@ def select_card(index):
 
 def update_cards_ui():
     for i, card in enumerate(cards):
+        card['info_btn'].pack_forget()
+        card['exp_label'].pack_forget()
         is_selected = (i == selected_option)
         bg_target = CARD_SELECTED if is_selected else CARD_BG
         border_target = BORDER_ACTIVE if is_selected else BORDER_DEFAULT
@@ -165,12 +180,16 @@ for i in range(4):
     dot_label.pack(side='left', padx=(0, 12))
     
     text_label = Label(
-        inner_frame, text="", font=('Consolas', 12),
-        bg=CARD_BG, fg=TEXT_CARD, anchor='w'
-    )
+        inner_frame, text="", font=('Consolas', 12), bg=CARD_BG, fg=TEXT_CARD, anchor='w')
     text_label.pack(side='left', fill='x', expand=True)
+
+    info_btn = Label(inner_frame, text="", font=('Consolas', 11, 'bold'),bg=CORRECT_BORDER, fg='#1b4332', padx=7, pady=1, cursor='hand2')
+    exp_label = Label(border_frame, text="?", font=('Consolas', 10), bg='#143326', fg='#d8f3dc',
+                        wraplength=window_width - 130, justify='left', anchor='w', padx=15, pady=8)
     
-    card_dict = {'border': border_frame, 'inner': inner_frame, 'dot': dot_label, 'text': text_label}
+    
+    card_dict = {'border': border_frame, 'inner': inner_frame, 'dot': dot_label, 'text': text_label,
+                  'info_btn': info_btn, 'exp_label': exp_label}
     cards.append(card_dict)
     
     interactive_widgets = [border_frame, inner_frame, dot_label, text_label]
@@ -313,6 +332,15 @@ def start_review():
     next_rev_btn.pack(side='left', padx=6)
     render_review_question()
 # раскрашивает правильные/неправльные ответы
+def toggle_explanation(card, exp_text):
+    if card['exp_label'].winfo_ismapped():
+        card['exp_label'].pack_forget()
+        card['info_btn'].config(tex="?")
+    else:
+        card['exp_label'].config(text=f'💡{exp_text}')
+        card['exp_label'].pack(fill='x')
+        card['info_btn'].config(text='▲')
+
 def render_review_question():
     q_data = questions[review_index]
     correct_idx = q_data["answer"]
@@ -332,11 +360,17 @@ def render_review_question():
     for i, card in enumerate(cards):
         card['text'].config(text=q_data["options"][i])
         card['border'].config(cursor='arrow')
+        card['info_btn'].pack_forget()
+        card['exp_label'].pack_forget()
+        card['info_btn'].config(text='?')
         if i == correct_idx:
             card['border'].config(bg=CORRECT_BORDER)
             card['inner'].config(bg=CORRECT_BG)
             card['dot'].config(text="✔", fg="#69db7c", bg=CORRECT_BG)
             card['text'].config(bg=CORRECT_BG)
+            exp_text = q_data.get('explanation', "Пояснения не было добавленно для этого вопроса.")
+            card['info_btn'].pack(side='right', padx=(10, 0))
+            card['info_btn'].bind("<Button-1>", lambda e, c=card, t=exp_text: toggle_explanation(c, t))
         elif i == user_idx and user_idx != correct_idx:
             card['border'].config(bg=WRONG_BORDER)
             card['inner'].config(bg=WRONG_BG)
