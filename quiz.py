@@ -465,13 +465,16 @@ def render_review_question():
     text=f"Разбор: Вопрос {review_index + 1} из {len(questions)}  [{status_text}]", fg=status_color)
     question_label.config(
     text=f"• {q_data['question']}", justify="left", anchor='w')
+    order = shuffled_options[review_index]
     for i, card in enumerate(cards):
-        card['text'].config(text=q_data["options"][i])
+        real_opt_idx = order[i]  # реальный индекс варианта на этой карточке
+        card['text'].config(text=q_data["options"][real_opt_idx])
         card['border'].config(cursor='arrow')
         card['info_btn'].pack_forget()
         card['exp_label'].pack_forget()
         card['info_btn'].config(text='?')
-        if i == correct_idx:
+
+        if real_opt_idx == correct_idx:
             card['border'].config(bg=CORRECT_BORDER)
             card['inner'].config(bg=CORRECT_BG)
             card['dot'].config(text="✔", fg="#69db7c", bg=CORRECT_BG)
@@ -479,7 +482,7 @@ def render_review_question():
             exp_text = q_data.get('explanation', "Пояснения не было добавлено для этого вопроса.")
             card['info_btn'].pack(side='right', padx=(10, 0))
             card['info_btn'].bind("<Button-1>", lambda e, c=card, t=exp_text: toggle_explanation(c, t))
-        elif i == user_idx and user_idx != correct_idx:
+        elif real_opt_idx == user_idx and user_idx != correct_idx:
             card['border'].config(bg=WRONG_BORDER)
             card['inner'].config(bg=WRONG_BG)
             card['dot'].config(text="✖", fg="#ff8787", bg=WRONG_BG)
