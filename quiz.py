@@ -1,3 +1,4 @@
+import random
 from tkinter import *
 from tkinter import messagebox
 
@@ -118,6 +119,7 @@ questions = [
 score = 0
 selected_option = -1
 user_answers = {}          # словарь и чтобы не было путаницы в порядке вопросах
+shuffled_options = {}      # словарь {номер_вопроса: [перемешанные индексы вариантов]}
 question_queue = []        # очередь вопроса
 queue_pos = 0              # какой сейчас вопрос
 skipped_list = []          # кол-во скипов вопросов
@@ -293,10 +295,19 @@ def show_start_screen():
 
 # ВОПРОСЫ И ИХ ЛОГИКА + КНОПКА СКИПА
 def start_quiz():
-    global score, user_answers, question_queue, queue_pos, skipped_list, is_solving_skipped, review_mode
+    global score, user_answers, shuffled_options, question_queue, queue_pos, skipped_list, is_solving_skipped, review_mode
     score = 0
     user_answers = {}
-    question_queue = list(range(len(questions)))  # очередь из вопросов: [0, 1, 2, 3, 4, 5]
+    shuffled_options = {}
+
+    # Для каждого вопроса создаем случайный порядок 4 вариантов ответа
+    for idx in range(len(questions)):
+        order = [0, 1, 2, 3]
+        random.shuffle(order)
+        shuffled_options[idx] = order
+
+    question_queue = list(range(len(questions)))
+    random.shuffle(question_queue)  # перемешиваем порядок самих вопросов
     queue_pos = 0
     skipped_list = []
     is_solving_skipped = False
@@ -313,21 +324,25 @@ def load_question():
     q_idx = question_queue[queue_pos]
     q_data = questions[q_idx]
 
-    # меняем заголовок в зависимости от того, первый это круг или дорешивание пропусков
     if is_solving_skipped:
         progress_label.config(text=f"Пропущенный вопрос ({queue_pos + 1} из {len(question_queue)}):", fg='#d97706')
     else:
-        progress_label.config(text=f"Вопрос {q_idx + 1} из {len(questions)}:", fg=BTN_ACCENT)
+        progress_label.config(text=f"Вопрос {queue_pos + 1} из {len(questions)}:", fg=BTN_ACCENT)
+
     question_label.config(text=f"• {q_data['question']}", justify="left", anchor='w')
+    order = shuffled_options[q_idx]
     for i in range(4):
-        cards[i]['text'].config(text=q_data["options"][i])
+        real_opt_idx = order[i]
+        cards[i]['text'].config(text=q_data["options"][real_opt_idx])
+
     progress_label.pack(fill='x', padx=25, pady=(20, 8))
     question_label.pack(fill='x', expand=False, padx=(50, 35), pady=(0, 15))
     panel.pack(fill='both', expand=True, padx=25)
     bottom_bar.pack(pady=18)
-    # если в пропущенных остался всего 1 последний вопрос, кнопку пропуска прячем — нужно ответить
+
     if not (is_solving_skipped and len(question_queue) == 1):
         skip_btn.pack(side='left', padx=8)
+
     next_btn.set_text("Ответить")
     next_btn.set_command(next_question)
     next_btn.pack(side='left', padx=8)
@@ -346,8 +361,10 @@ def next_question():
         messagebox.showwarning("Внимание", "Выберите один из вариантов ответа или нажмите «Пропустить»!")
         return
     q_idx = question_queue[queue_pos]
-    user_answers[q_idx] = selected_option
-    if selected_option == questions[q_idx]["answer"]:
+    real_chosen = shuffled_options[q_idx][selected_option]
+    user_answers[q_idx] = real_chosen
+
+    if real_chosen == questions[q_idx]["answer"]:
         score += 1
     if q_idx in skipped_list:
         skipped_list.remove(q_idx)
