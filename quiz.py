@@ -354,7 +354,7 @@ def skip_question():
         skipped_list.append(q_idx)  # запоминаем номер пропущенного вопроса
     advance_queue()  
 
-#поймал лоха (проверка ответа и переход дальше)
+# проверка, выбрал ли пользователь варинт ответа
 def next_question():
     global score
     if selected_option == -1:
